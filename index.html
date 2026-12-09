@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<meta name="description" content="ANYA-OS personal assistant prototype">
+<link rel="manifest" href="manifest.webmanifest">
+<title>ANYA-OS 1.0</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#142239;--line:#2a3c59;--text:#f1f6ff;--muted:#a9bad2;--blue:#70d7ff}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(150deg,#09111e,#172b45);color:var(--text);font:16px system-ui,Arial,sans-serif;min-height:100vh}
+.wrap{max-width:760px;margin:auto;padding:22px 15px 36px}.head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.kicker{font-size:11px;letter-spacing:2px;color:var(--blue);font-weight:800}h1{font-size:27px;margin:3px 0}.status{font-size:11px;border:1px solid #37634d;color:#a8f0bd;border-radius:30px;padding:7px 9px;white-space:nowrap}
+.sub{color:var(--muted);margin:4px 0 18px}.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:13px}
+button{border:1px solid var(--line);background:#1a2b44;color:var(--text);border-radius:12px;padding:12px;font-weight:650;font-size:14px;cursor:pointer}
+button:active{transform:scale(.98)}.modes button{min-height:62px}.modes button.active{border-color:var(--blue);background:#16425a}
+.panel{background:rgba(20,34,57,.96);border:1px solid var(--line);border-radius:18px;padding:12px}
+#chat{height:min(47vh,420px);min-height:270px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:3px}
+.msg{max-width:88%;padding:11px 13px;border-radius:14px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.bot{background:#21344f;align-self:flex-start}.user{background:#14506a;align-self:flex-end}
+.controls{display:flex;gap:8px;margin-top:10px}.controls input{min-width:0;flex:1;background:#0c1728;border:1px solid var(--line);border-radius:12px;padding:13px;color:white;font-size:16px}
+.controls button{white-space:nowrap}.tools{display:flex;gap:8px;margin-top:9px}.tools button{flex:1;font-size:12px;padding:10px}
+.note{font-size:11px;line-height:1.5;color:var(--muted);margin:11px 2px 0}footer{text-align:center;color:#8fa2bd;font-size:11px;margin-top:16px}
+@media(max-width:480px){.modes{grid-template-columns:repeat(2,1fr)}.controls{flex-wrap:wrap}.controls input{flex-basis:100%}.controls button{flex:1}}
+</style>
+</head>
+<body>
+<main class="wrap">
+ <header class="head"><div><div class="kicker">PERSONAL ASSISTANT</div><h1>⚡ ANYA-OS 1.0</h1></div><div class="status">● READY</div></header>
+ <p class="sub">Anya bhai ka personal assistant prototype 😎</p>
+ <nav class="modes" id="modes">
+  <button class="active" data-mode="general">🤖 General</button>
+  <button data-mode="study">📚 Study</button>
+  <button data-mode="mi">💙 MI Mode</button>
+  <button data-mode="marvel">🎬 Marvel</button>
+  <button data-mode="fun">😂 Fun Mode</button>
+  <button data-mode="reminder">⏰ Reminders</button>
+ </nav>
+ <section class="panel">
+  <div id="chat" aria-live="polite"><div class="msg bot">System online, Anya bhai! 👋\nMode select kar aur message bhej. Mic se voice input aur 🔊 se reply sun sakta hai.</div></div>
+  <div class="controls"><input id="input" placeholder="Yahan type kar..." autocomplete="off"><button id="send">Send ➤</button><button id="mic" title="Voice input">🎙️</button></div>
+  <div class="tools"><button id="speak">🔊 Read last reply</button><button id="clear">🧹 Clear chat</button></div>
+  <p class="note" id="note">Prototype note: ye basic offline assistant hai. Live AI answers, live cricket scores aur phone ke fan/light control ke liye baad mein secure API / hardware integration chahiye.</p>
+ </section>
+ <footer>ANYA-OS 1.0 · Built as an installable web-app prototype</footer>
+</main>
+<script>
+const chat=document.getElementById('chat'), input=document.getElementById('input');
+let mode='general', lastReply='System online, Anya bhai!';
+const labels={general:'General',study:'Study',mi:'MI Mode',marvel:'Marvel',fun:'Fun Mode',reminder:'Reminders'};
+function add(text,who){const d=document.createElement('div');d.className='msg '+who;d.textContent=text;chat.appendChild(d);chat.scrollTop=chat.scrollHeight}
+function reminders(){try{return JSON.parse(localStorage.getItem('anya_os_reminders')||'[]')}catch{return []}}
+function makeReply(raw){
+ const t=raw.toLowerCase().trim();
+ if(mode==='reminder'){
+  if(t==='show'||t==='list'||t.includes('dikha')){const r=reminders();return r.length?'Saved reminders:\n'+r.map((x,i)=>(i+1)+'. '+x.text+' ('+x.time+')').join('\n'):'Abhi koi reminder saved nahi hai.'}
+  if(t.startsWith('delete all')){localStorage.removeItem('anya_os_reminders');return 'Saare local reminders delete kar diye.'}
+  const r=reminders();r.push({text:raw,time:new Date().toLocaleString()});localStorage.setItem('anya_os_reminders',JSON.stringify(r));
+  return 'Reminder note save ho gaya: "'+raw+'". Ye sirf app mein saved note hai, alarm/notification schedule nahi hua.';
+ }
+ if(mode==='study'){
+  if(t.includes('python'))return 'Python ek high-level, interpreted programming language hai. Iska use automation, AI, data science aur software development mein hota hai.';
+  if(t.includes('kcl'))return 'KCL: Kisi junction par currents ka algebraic sum zero hota hai. Formula: ΣI = 0.';
+  if(t.includes('kvl'))return 'KVL: Kisi closed loop mein voltages ka algebraic sum zero hota hai. Formula: ΣV = 0.';
+  if(t.includes('zener'))return 'Zener diode reverse breakdown region mein voltage regulation ke liye use hota hai.';
+  if(t.includes('thevenin'))return 'Thevenin theorem: Linear two-terminal network ko ek voltage source Vth aur series resistance Rth se replace kar sakte hain.';
+  return 'Study Mode ready! Python, KCL, KVL, Zener diode ya kisi topic ka naam likh. Main basic explanation de sakta hoon.';
+ }
+ if(mode==='mi')return 'MI Mode 💙: Main abhi live IPL/news data fetch nahi karta. Tu MI squad, auction, captain ya player ke baare mein pooch sakta hai; current updates verify karna zaroori hai.';
+ if(mode==='marvel')return 'Marvel Mode 🎬: Doctor Doom, Avengers, Spider-Man aur MCU par baat karte hain! Latest movie updates ke liye live web lookup baad mein add kar sakte hain.';
+ if(mode==='fun')return 'Abe Anya bhai 😂 Aaj ka system status: dimaag 100%, bakchodi unlimited, battery ka pata nahi! 🤣';
+ if(/hello|hi|hey|namaste/.test(t))return 'Oye Anya bhai! 😎 ANYA-OS online hai. Kya kaam hai?';
+ if(t.includes('time'))return 'Device ka current time: '+new Date().toLocaleTimeString();
+ if(t.includes('date'))return 'Aaj ki date: '+new Date().toLocaleDateString();
+ if(t.includes('who are you')||t.includes('tera naam'))return 'Main ANYA-OS 1.0 hoon — tera personal assistant prototype.';
+ return 'Message mil gaya, Anya bhai! Main abhi offline prototype hoon, isliye general AI conversation ke liye AI API connect karni padegi. Filhaal Study, MI, Marvel aur Fun modes try kar.';
+}
+function send(){const v=input.value.trim();if(!v)return;add(v,'user');input.value='';const ans=makeReply(v);lastReply=ans;add(ans,'bot')}
+document.getElementById('send').addEventListener('click',send);
+input.addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+document.querySelectorAll('#modes button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('#modes button').forEach(x=>x.classList.remove('active'));b.classList.add('active');mode=b.dataset.mode;add('Mode changed: '+labels[mode],'bot')}));
+document.getElementById('clear').addEventListener('click',()=>{chat.innerHTML='';add('Chat cleared. ANYA-OS ready!','bot')});
+document.getElementById('speak').addEventListener('click',()=>{if(!('speechSynthesis'in window)){add('Text-to-speech browser mein supported nahi hai.','bot');return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(lastReply);u.lang='hi-IN';speechSynthesis.speak(u)});
+document.getElementById('mic').addEventListener('click',()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){add('Voice input is browser-supported only in some browsers. Chrome try kar.','bot');return}const rec=new SR();rec.lang='hi-IN';rec.interimResults=false;rec.onresult=e=>{input.value=e.results[0][0].transcript;send()};rec.onerror=()=>add('Mic permission ya speech recognition available nahi hai. Browser settings check kar.','bot');rec.start()});
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body>
+</html>
